@@ -220,7 +220,9 @@ if(ANDROID)
 endif()
 
 if(IOS)
-  set(LUAJIT_DISABLE_JIT ON)
+  if(NOT LUAJIT_ENABLE_JIT_ON_IOS)
+    set(LUAJIT_DISABLE_JIT ON)
+  endif()
   set(LJ_DEFINITIONS ${LJ_DEFINITIONS} -DLJ_NO_SYSTEM=1)
 endif()
 
@@ -483,8 +485,12 @@ if("${LJVM_MODE}" STREQUAL "peobj")
   set(LJ_VM_NAME lj_vm.obj)
 endif()
 if(IOS)
+  set(LJ_IOS_ARCHS "${ARCHS}")
+  if(NOT LJ_IOS_ARCHS)
+    set(LJ_IOS_ARCHS "${CMAKE_OSX_ARCHITECTURES}")
+  endif()
   set_source_files_properties(${LJ_VM_NAME} PROPERTIES
-    COMPILE_FLAGS "-arch ${ARCHS} -isysroot ${CMAKE_OSX_SYSROOT} ${BITCODE}")
+    COMPILE_FLAGS "-arch ${LJ_IOS_ARCHS} -isysroot ${CMAKE_OSX_SYSROOT} ${BITCODE}")
 endif()
 
 
@@ -539,7 +545,7 @@ add_custom_command(
   OUTPUT ${LJ_FOLDDEF_PATH}
   COMMAND ${HOST_WINE}
     ${BUILDVM_PATH} -m folddef -o ${LJ_FOLDDEF_PATH} ${LJ_FOLDDEF_SOURCE}
-  DEPENDS ${BUILDVM_PATH}
+  DEPENDS buildvm
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/)
 
 add_custom_target(lj_gen_folddef ALL
