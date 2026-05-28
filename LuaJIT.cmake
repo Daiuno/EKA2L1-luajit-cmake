@@ -368,6 +368,11 @@ endif()
 if(LUAJIT_DISABLE_JIT)
   set(LJ_DEFINITIONS ${LJ_DEFINITIONS} -DLUAJIT_DISABLE_JIT)
   set(TARGET_ARCH ${TARGET_ARCH} -DLUAJIT_DISABLE_JIT)
+elseif(IOS AND LUAJIT_ENABLE_JIT_ON_IOS)
+  # lj_arch.h disables JIT on iOS unless LUAJIT_ENABLE_JIT is defined.
+  # buildvm must see the same JIT setting as the target libluajit library.
+  set(LJ_DEFINITIONS ${LJ_DEFINITIONS} -DLUAJIT_ENABLE_JIT)
+  set(TARGET_ARCH ${TARGET_ARCH} -DLUAJIT_ENABLE_JIT)
 endif()
 
 if(("${LUAJIT_NUMMODE}" STREQUAL "1") OR
